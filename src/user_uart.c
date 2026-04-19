@@ -71,6 +71,13 @@ void uart_rx_handler(void* arg)
     {
         received_char = READ_PERI_REG(UART_FIFO(USER_UART_NUM)) & 0xFF;
 
+        if (received_char == '\n' || received_char == '\r')
+        {
+            // Optional: Handle line endings if needed (e.g., process complete lines)
+            // For now, we just print the received character and continue.
+            continue;
+        }
+
         // Checks if index is reaching the last index, wraps around if so.
         next = (uart_rx_head + 1) % sizeof(uart_rx_buf);
 
