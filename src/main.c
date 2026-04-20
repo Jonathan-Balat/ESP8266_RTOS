@@ -126,9 +126,9 @@ void user_init(void)
     init_wifi();
 
     /* Start tasks */
-    xTaskCreate(&task_blink, "startup", 2048, NULL, 1, NULL);
-    xTaskCreate(&task_wifi_application, "wifi_task", 2048, NULL, 2, NULL);
-    xTaskCreate(&task_com_handler, "uart_comms_task", 2048, NULL, 2, NULL);
-    // xTaskCreate(&task_wifi_host_server, "wifi_task", 2048, NULL, 1, NULL);
+    xTaskCreate(&task_blink, "task_led_blink", 2048, NULL, 1, NULL);
+    xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
+    // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
+    xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
 }
 
