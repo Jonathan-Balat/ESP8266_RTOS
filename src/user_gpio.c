@@ -2,7 +2,7 @@
 #include "freertos/FreeRTOS.h"
 
 
-#define GPIO_PINS_MAX       (16)
+#define GPIO_PINS_MAX       (17)
 #define GPIO_PIN_BITP_MAX   (0xFFFF)
 
 /* GPIO PinMux Register mapping */

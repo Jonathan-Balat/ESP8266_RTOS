@@ -123,11 +123,19 @@ void user_init(void)
     gpio_init();
     init_uart();
     init_led();
-    init_wifi();
+    // init_wifi();
+
+
+    // GPIO16 is a special pin, so we use its explicit functions to set it up.
+    gpio16_output_conf();
+    gpio16_output_set(1);
+
+    // Set GPIO4 and GPIO5 as outputs for SPI CS and DC pins
+    gpio_pin_mode_output_set((1<<0x5)||(1<<0x4)); 
 
     /* Start tasks */
     xTaskCreate(&task_blink, "task_led_blink", 2048, NULL, 1, NULL);
-    xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
+    // xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
     // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
     xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
 }
