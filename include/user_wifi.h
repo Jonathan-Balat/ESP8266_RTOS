@@ -28,7 +28,7 @@
 /********** PROTOTYPES **********/
 
 void wifi_event_handler(System_Event_t* event);
-void init_wifi(void);
+bool init_wifi(void);
 void init_wifi_host(void);
 
 /* TCP PROTOCOL */

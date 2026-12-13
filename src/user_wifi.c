@@ -1,6 +1,10 @@
 #include "user_wifi.h"
 #include "middleware/user_tcp.h"
 
+
+/********** STATIC VARS **********/
+static struct station_config stationConf;
+
 /********** HELPER FUNCTIONS **********/
 void copy_ip_str(uint8_t* ip_byte_arr, const char *ip_str)
 {
@@ -76,22 +80,37 @@ void init_wifi_host(void)
     wifi_set_event_handler_cb(wifi_event_handler);
 }
 
-void init_wifi(void)
+bool init_wifi(void)
 {
     /* Set Wi-Fi mode to Station */
     wifi_set_opmode(STATION_MODE);
 
     /* Configure Wi-Fi connection */
-    struct station_config stationConf;
     memset(&stationConf, 0, sizeof(stationConf));
-    strcpy((char*)stationConf.ssid, WIFI_SSID);
-    strcpy((char*)stationConf.password, WIFI_PASS);
+
+    if (strlen(WIFI_SSID) > sizeof(stationConf.ssid)-1)
+    {
+        printf("Error: WIFI_SSID is too long. Max length is %d characters.\n", sizeof(stationConf.ssid)-1);
+        return false;
+    }
+
+    if (strlen(WIFI_PASS) > sizeof(stationConf.password)-1)
+    {
+        printf("Error: WIFI_PASS is too long. Max length is %d characters.\n", sizeof(stationConf.password)-1);
+        return false;
+    }
+
+    strncpy((char*)stationConf.ssid, WIFI_SSID, sizeof(stationConf.ssid)-1);
+    stationConf.ssid[sizeof(stationConf.ssid)-1] = '\0';
+    strncpy((char*)stationConf.password, WIFI_PASS, sizeof(stationConf.password)-1);
+    stationConf.password[sizeof(stationConf.password)-1] = '\0';
 
     /* Set the station configuration */
     wifi_station_set_config(&stationConf);
 
     /* Register Wi-Fi event handler */
     wifi_set_event_handler_cb(wifi_event_handler);
+    return true;
 }
 
 void init_wifi_tcp_client(void)
