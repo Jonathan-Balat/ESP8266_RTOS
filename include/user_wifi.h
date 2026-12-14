@@ -32,7 +32,7 @@ bool init_wifi(void);
 void init_wifi_host(void);
 
 /* TCP PROTOCOL */
-void init_wifi_tcp_client(void);
+bool init_wifi_tcp_client(void);
 
 
 #endif /* __USER_WIFI_H__ */

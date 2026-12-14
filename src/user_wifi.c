@@ -23,6 +23,10 @@ void wifi_event_handler(System_Event_t* event)
 {
     switch (event->event_id)
     {
+        case EVENT_STAMODE_SCAN_DONE:
+            // printf("Wi-Fi Scan Done\n");
+            break;
+
         case EVENT_STAMODE_CONNECTED:
             printf("Wi-Fi Connected to SSID: %s\n", event->event_info.connected.ssid);
             set_device_status(STAT_NORMAL_CONN);
@@ -33,9 +37,16 @@ void wifi_event_handler(System_Event_t* event)
             set_device_status(STAT_NORMAL_DISC);
             break;
 
+        case EVENT_STAMODE_AUTHMODE_CHANGE:
+            // printf("Wi-Fi Auth Mode Changed\n");
+            break;
+
         case EVENT_STAMODE_GOT_IP:
             printf("IP Address Acquired: " IPSTR "\n", IP2STR(&event->event_info.got_ip.ip));
             set_device_status(STAT_NORMAL_CONN);
+            break;
+
+        case EVENT_STAMODE_DHCP_TIMEOUT:
             break;
 
         case EVENT_SOFTAPMODE_STACONNECTED:
@@ -82,6 +93,11 @@ void init_wifi_host(void)
 
 bool init_wifi(void)
 {
+    /* Force disconnect and disable autoconnect.*/
+    wifi_station_set_auto_connect(0);
+    wifi_station_disconnect();
+    wifi_set_opmode(NULL_MODE);
+
     /* Set Wi-Fi mode to Station */
     wifi_set_opmode(STATION_MODE);
 
@@ -113,7 +129,7 @@ bool init_wifi(void)
     return true;
 }
 
-void init_wifi_tcp_client(void)
+bool init_wifi_tcp_client(void)
 {
-    init_tcp_client();
+    return init_tcp_client();
 }

@@ -86,13 +86,19 @@ void task_wifi_application(void* ignore)
     printf("Connected to Wi-Fi.\n");
     
     printf("Running Wifi Client TCP Listener...\n");
-    init_wifi_tcp_client();
-    printf("TCP Listener Running.\n");
+    if (init_wifi_tcp_client())
+    {
+        printf("TCP Listener Running.\n");
+    }
+    else
+    {
+        printf("TCP Listener Failed to Start.\n");
+    }
 
     /* Keep the task alive while server runs; delete when Wi-Fi goes down */
     while (true)
     {
-        vTaskDelay(DELAY_MS(10000));
+        vTaskDelay(DELAY_MS(3000));
     }
     
     vTaskDelete(NULL);
@@ -148,9 +154,6 @@ void user_init(void)
 
     /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
         from any previously stored station configuration. */
-    // wifi_station_disconnect();
-    // wifi_station_set_auto_connect(0);
-    // wifi_set_opmode(NULL_MODE);
     init_wifi();
 
     /* Start tasks */
@@ -158,6 +161,6 @@ void user_init(void)
     xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
     // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
     // xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
-    xTaskCreate(&task_lcd_update, "task_lcd_update", 2048, NULL, 2, NULL);
+    // xTaskCreate(&task_lcd_update, "task_lcd_update", 2048, NULL, 2, NULL);
 }
 
