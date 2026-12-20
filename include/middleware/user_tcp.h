@@ -5,7 +5,7 @@
 #include "espconn.h"
 
 /* Function Decalarations */
-bool init_tcp_client(void);
+bool init_tcp_server(void);
 void set_tcp_instance(struct espconn *conn);
 struct espconn* get_tcp_instance(void);
 void tcp_conn_cb(void *arg);

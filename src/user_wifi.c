@@ -47,6 +47,7 @@ void wifi_event_handler(System_Event_t* event)
             break;
 
         case EVENT_STAMODE_DHCP_TIMEOUT:
+            printf("DHCP Timeout. Last IP Address: " IPSTR "\n", IP2STR(&event->event_info.got_ip.ip));
             break;
 
         case EVENT_SOFTAPMODE_STACONNECTED:
@@ -131,5 +132,5 @@ bool init_wifi(void)
 
 bool init_wifi_tcp_client(void)
 {
-    return init_tcp_client();
+    return init_tcp_server();
 }
