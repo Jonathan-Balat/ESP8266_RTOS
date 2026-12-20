@@ -1,5 +1,6 @@
 #include "user_wifi.h"
 #include "middleware/user_tcp_server.h"
+#include "application/device_status.h"
 
 
 /********** STATIC VARS **********/
@@ -130,7 +131,7 @@ bool init_wifi(void)
     return true;
 }
 
-bool init_wifi_tcp_client(void)
+bool init_wifi_tcp_server(void)
 {
     return init_tcp_server();
 }

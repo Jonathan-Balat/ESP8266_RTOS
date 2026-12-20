@@ -85,14 +85,14 @@ void task_wifi_application(void* ignore)
     } while (wifi_station_get_connect_status() != STATION_GOT_IP);
     printf("Connected to Wi-Fi.\n");
     
-    printf("Running Wifi Client TCP Listener...\n");
-    if (init_wifi_tcp_client())
+    printf("Running Wifi TCP Server...\n");
+    if (init_wifi_tcp_server())
     {
-        printf("TCP Listener Running.\n");
+        printf("TCP Server Running.\n");
     }
     else
     {
-        printf("TCP Listener Failed to Start.\n");
+        printf("TCP Server Failed to Start.\n");
     }
 
     /* Keep the task alive while server runs; delete when Wi-Fi goes down */

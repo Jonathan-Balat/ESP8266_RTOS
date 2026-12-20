@@ -2,9 +2,6 @@
 #define __USER_WIFI_H__
 
 #include "esp_common.h"
-#include "user_common.h"
-#include "espconn.h"
-#include "application/device_status.h"
 
 
 
@@ -32,7 +29,7 @@ bool init_wifi(void);
 void init_wifi_host(void);
 
 /* TCP PROTOCOL */
-bool init_wifi_tcp_client(void);
+bool init_wifi_tcp_server(void);
 
 
 #endif /* __USER_WIFI_H__ */
