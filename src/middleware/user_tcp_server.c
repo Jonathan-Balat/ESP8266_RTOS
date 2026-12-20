@@ -1,4 +1,4 @@
-#include "middleware/user_tcp.h"
+#include "middleware/user_tcp_server.h"
 
 
 #define TCP_PORT_DEFAULT    (3333)
@@ -80,7 +80,7 @@ void tcp_conn_cb(void *arg)
 {
     const char ack_msg[] = "Connected to ESP!";
     uint8_t status = 0x0;
-    printf("TCP Client: Connected to server (conn=0x%p)\n", &tcp_server_instance);
+    printf("TCP Server: Connected to server (conn=0x%p)\n", &tcp_server_instance);
 
     status = espconn_set_opt(&tcp_server_instance, (ESPCONN_REUSEADDR | ESPCONN_NODELAY));
     printf("STATUS SET espconn_set_opt = %d\n", status);
@@ -91,19 +91,19 @@ void tcp_conn_cb(void *arg)
 
 void tcp_recon_cb(void *arg, sint8 err)
 {
-    printf("TCP Client: Connection failed. Error code: %d\n", err);
+    printf("TCP Server: Connection failed. Error code: %d\n", err);
 }
 
 void tcp_discon_cb(void *arg)
 {
     // struct espconn *conn = (struct espconn *)arg;
-    printf("TCP Client: Disconnected from server (conn=%p)\n", &tcp_server_instance);
+    printf("TCP Server: Disconnected from server (conn=%p)\n", &tcp_server_instance);
 }
 
 void tcp_recv_cb(void *arg, char *pdata, unsigned short len)
 {
     // struct espconn *conn = (struct espconn *)arg;
-    printf("TCP Client: received %d bytes: %s\n", len, pdata);
+    printf("TCP Server: received %d bytes: %s\n", len, pdata);
 
     parse_data((const uint8_t *)pdata, len);
 
@@ -114,5 +114,5 @@ void tcp_recv_cb(void *arg, char *pdata, unsigned short len)
 
 void tcp_sent_cb(void* arg)
 {
-    printf("TCP Client: data sent (conn=%p)\n", &tcp_server_instance);
+    printf("TCP Server: data sent (conn=%p)\n", &tcp_server_instance);
 }
