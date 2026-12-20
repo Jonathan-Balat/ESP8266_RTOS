@@ -1,5 +1,10 @@
 #include "user_wifi.h"
-#include "middleware/user_tcp.h"
+#include "middleware/user_tcp_server.h"
+#include "application/device_status.h"
+
+
+/********** STATIC VARS **********/
+static struct station_config stationConf;
 
 /********** HELPER FUNCTIONS **********/
 void copy_ip_str(uint8_t* ip_byte_arr, const char *ip_str)
@@ -19,6 +24,10 @@ void wifi_event_handler(System_Event_t* event)
 {
     switch (event->event_id)
     {
+        case EVENT_STAMODE_SCAN_DONE:
+            // printf("Wi-Fi Scan Done\n");
+            break;
+
         case EVENT_STAMODE_CONNECTED:
             printf("Wi-Fi Connected to SSID: %s\n", event->event_info.connected.ssid);
             set_device_status(STAT_NORMAL_CONN);
@@ -29,9 +38,17 @@ void wifi_event_handler(System_Event_t* event)
             set_device_status(STAT_NORMAL_DISC);
             break;
 
+        case EVENT_STAMODE_AUTHMODE_CHANGE:
+            // printf("Wi-Fi Auth Mode Changed\n");
+            break;
+
         case EVENT_STAMODE_GOT_IP:
             printf("IP Address Acquired: " IPSTR "\n", IP2STR(&event->event_info.got_ip.ip));
             set_device_status(STAT_NORMAL_CONN);
+            break;
+
+        case EVENT_STAMODE_DHCP_TIMEOUT:
+            printf("DHCP Timeout. Last IP Address: " IPSTR "\n", IP2STR(&event->event_info.got_ip.ip));
             break;
 
         case EVENT_SOFTAPMODE_STACONNECTED:
@@ -76,25 +93,45 @@ void init_wifi_host(void)
     wifi_set_event_handler_cb(wifi_event_handler);
 }
 
-void init_wifi(void)
+bool init_wifi(void)
 {
+    /* Force disconnect and disable autoconnect.*/
+    wifi_station_set_auto_connect(0);
+    wifi_station_disconnect();
+    wifi_set_opmode(NULL_MODE);
+
     /* Set Wi-Fi mode to Station */
     wifi_set_opmode(STATION_MODE);
 
     /* Configure Wi-Fi connection */
-    struct station_config stationConf;
     memset(&stationConf, 0, sizeof(stationConf));
-    strcpy((char*)stationConf.ssid, WIFI_SSID);
-    strcpy((char*)stationConf.password, WIFI_PASS);
+
+    if (strlen(WIFI_SSID) > sizeof(stationConf.ssid)-1)
+    {
+        printf("Error: WIFI_SSID is too long. Max length is %d characters.\n", sizeof(stationConf.ssid)-1);
+        return false;
+    }
+
+    if (strlen(WIFI_PASS) > sizeof(stationConf.password)-1)
+    {
+        printf("Error: WIFI_PASS is too long. Max length is %d characters.\n", sizeof(stationConf.password)-1);
+        return false;
+    }
+
+    strncpy((char*)stationConf.ssid, WIFI_SSID, sizeof(stationConf.ssid)-1);
+    stationConf.ssid[sizeof(stationConf.ssid)-1] = '\0';
+    strncpy((char*)stationConf.password, WIFI_PASS, sizeof(stationConf.password)-1);
+    stationConf.password[sizeof(stationConf.password)-1] = '\0';
 
     /* Set the station configuration */
     wifi_station_set_config(&stationConf);
 
     /* Register Wi-Fi event handler */
     wifi_set_event_handler_cb(wifi_event_handler);
+    return true;
 }
 
-void init_wifi_tcp_client(void)
+bool init_wifi_tcp_server(void)
 {
-    init_tcp_client();
+    return init_tcp_server();
 }

@@ -124,20 +124,23 @@ void parse_data(const uint8_t* data, size_t length)
     }
 
     // Not enough data to parse
-    if (length < 2)
+    if (length >=2)
     {
+        // Validate Start Byte
+        if (cmd_frame->start_byte != START_BYTE)
+        {
+            printf("Invalid Start Byte: 0x%02X\n", cmd_frame->start_byte);
+            return;
+        }
+
+        command_function(cmd_frame->command_id, cmd_frame->payload);
+    }
+    else
+    {
+        // ECHO
         printf("Data length too short to parse\n");
-        return;
     }
-
-    // Validate Start Byte
-    if (cmd_frame->start_byte != START_BYTE)
-    {
-        printf("Invalid Start Byte: 0x%02X\n", cmd_frame->start_byte);
-        return;
-    }
-
-    command_function(cmd_frame->command_id, cmd_frame->payload);
     
+    return;
 }
 

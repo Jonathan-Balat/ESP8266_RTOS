@@ -6,7 +6,12 @@
 #include "user_uart.h"
 #include "user_wifi.h"
 #include "user_gpio.h"
+#include "user_spi.h"
 #include "application/device_status.h"
+
+// DEBUG
+#include "gpio.h"
+#include "spi_interface.h"
 
 /******************************************************************************
  * FunctionName : user_rf_cal_sector_set
@@ -80,14 +85,20 @@ void task_wifi_application(void* ignore)
     } while (wifi_station_get_connect_status() != STATION_GOT_IP);
     printf("Connected to Wi-Fi.\n");
     
-    printf("Running Wifi Client TCP Listener...\n");
-    init_wifi_tcp_client();
-    printf("TCP Listener Running.\n");
+    printf("Running Wifi TCP Server...\n");
+    if (init_wifi_tcp_server())
+    {
+        printf("TCP Server Running.\n");
+    }
+    else
+    {
+        printf("TCP Server Failed to Start.\n");
+    }
 
     /* Keep the task alive while server runs; delete when Wi-Fi goes down */
     while (true)
     {
-        vTaskDelay(DELAY_MS(10000));
+        vTaskDelay(DELAY_MS(3000));
     }
     
     vTaskDelete(NULL);
@@ -111,6 +122,23 @@ void task_com_handler(void* ignore)
 
 /********** APPLICATION CODE **********/
 
+void task_lcd_update(void* ignore)
+{
+    vTaskDelay(DELAY_MS(5000)); // Wait till all other tasks have initialized
+    printf("Running LCD Update Task...\n");
+    
+    /* Initialize SPI for LCD */
+    init_spi();
+    printf("SPI Initialized.\n");
+    for (int i = 0; i < 1; i++)
+    {
+        printf("Running LCD Update Loop %d...\n", i+1);
+        spi_sample_data();
+        vTaskDelay(DELAY_MS(2000));
+    }
+    vTaskDelete(NULL);
+}
+
 /******************************************************************************
  * FunctionName : user_init
  * Description  : entry of user application, init user function here
@@ -123,12 +151,16 @@ void user_init(void)
     gpio_init();
     init_uart();
     init_led();
+
+    /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
+        from any previously stored station configuration. */
     init_wifi();
 
     /* Start tasks */
     xTaskCreate(&task_blink, "task_led_blink", 2048, NULL, 1, NULL);
     xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
     // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
-    xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
+    // xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
+    // xTaskCreate(&task_lcd_update, "task_lcd_update", 2048, NULL, 2, NULL);
 }
 

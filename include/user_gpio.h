@@ -1,5 +1,5 @@
-#ifndef __USER_LED_H__
-#define __USER_LED_H__
+#ifndef __USER_GPIO_H__
+#define __USER_GPIO_H__
 
 #include "esp_common.h"
 #include "user_common.h"
@@ -19,6 +19,7 @@ typedef enum
 
 /********** Prototypes **********/
 void gpio_init(void);
+void gpio_pin_reconfigure(uint8_t pin_num, uint8_t pin_func);
 void gpio_pin_mode_output_set(uint16_t pins_bitp);
 void gpio_pin_mode_input_set(uint16_t pins_bitp);
 void gpio_pin_value_set(uint16_t pins_bitp);
@@ -28,4 +29,4 @@ void gpio_disable_interrupt(uint16_t pin_num);
 void gpio_intr_callback_func_set(uint8_t pin_num, void *func(void));
 void gpio_intr_callback_func_clear(uint8_t pin_num);
 
-#endif /* __USER_LED_H__ */
+#endif /* __USER_GPIO_H__ */
