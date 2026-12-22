@@ -3,6 +3,14 @@
 #include "application/device_status.h"
 
 
+/********** ENUMS **********/
+typedef enum
+{
+    WIFI_TASK_TCP_SERVER = 0,
+    WIFI_TASK_TCP_CLIENT,
+    WIFI_TASK_TYPE_MAX
+} eWifiTask;
+
 /********** STATIC VARS **********/
 static struct station_config stationConf;
 
@@ -131,7 +139,25 @@ bool init_wifi(void)
     return true;
 }
 
-bool init_wifi_tcp_server(void)
+
+/* Wifi Task Loop */
+bool _wifi_execute_task(void)
 {
-    return init_tcp_server();
+    eWifiTask wifi_task = WIFI_TASK_TCP_SERVER; // TODO: Add a selector.
+    switch(wifi_task)
+    {
+        case WIFI_TASK_TCP_SERVER:   
+            tcp_server_execute_task();
+
+            break;
+
+        case WIFI_TASK_TCP_CLIENT:
+            tcp_client_execute_task();
+            break;
+        
+        default:
+            return false;
+            break;
+    }
+    return true;
 }

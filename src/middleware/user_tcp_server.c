@@ -1,5 +1,12 @@
 #include "middleware/user_tcp_server.h"
 
+typedef enum
+{
+    TCP_SVR_TASK_INIT = 0,
+    TCP_SVR_TASK_RUNNING,
+    TCP_SVR_TASK_DISCONNECT,
+    TCP_SVR_TASK_MAX
+} eTcpServerTask;
 
 #define TCP_PORT_DEFAULT    (3333)
 
@@ -8,6 +15,7 @@
 
 static struct espconn tcp_server_instance;
 static esp_tcp tcp_proto;
+static eTcpServerTask tcp_server_task = TCP_SVR_TASK_INIT;
 
 static uint32_t tcpClientTimeoutMax = 7200; // Maximum TCP client timeout in seconds.
 static bool portAutoAssign = false;
@@ -73,6 +81,47 @@ void send_tcp_message(const char* message)
     {
         espconn_sent(&tcp_server_instance, (uint8*)message, strlen(message));
     }
+}
+
+bool tcp_server_is_active(void)
+{
+    return (tcp_server_instance.state != ESPCONN_NONE) && (tcp_server_instance.state != ESPCONN_CLOSE);
+}
+
+/********** TCP SERVER STATES **********/
+uint8_t tcp_server_execute_task(void)
+{
+    uint8_t task_result = 0x0;
+    switch (tcp_server_task)
+    {
+        case TCP_SVR_TASK_INIT:
+            if (!tcp_server_is_active())
+            {
+                if (init_tcp_server())
+                {
+                    tcp_server_task = TCP_SVR_TASK_RUNNING;
+                }
+            }
+            break;
+        
+        case TCP_SVR_TASK_RUNNING:
+            // What happens when...
+            // Running then no response (dropped)
+            // Just running, no issues. Ping?
+            // Just running, user requests Send Message. Return sent success.
+            // Just running, receive message. Parse and hand off to appropriate handler.
+            //
+            break;
+
+        case TCP_SVR_TASK_DISCONNECT:
+            break;
+        
+        default:
+            // TODO: Hard reinitialize TCP in this case.
+            task_result = 0xFF;
+            break;
+    }
+    return task_result;
 }
 
 /********** Callback Functions **********/

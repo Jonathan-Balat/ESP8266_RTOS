@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0" pages="2">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0" pages="3">
   <diagram name="Page-1" id="wsKCs8Odx-4BlwIuNgZS">
     <mxGraphModel dx="486" dy="530" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
@@ -93,6 +93,62 @@
         </mxCell>
         <mxCell id="5CI3RTVUD9mLqtRHMEfJ-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;" value="End" vertex="1">
           <mxGeometry height="40" width="120" x="60" y="820" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="EiogWMHxCYln3FILG9rA" name="Comms">
+    <mxGraphModel dx="1880" dy="625" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uKq7RJYFD289k6fAkM2I-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Wifi Host" vertex="1">
+          <mxGeometry height="60" width="120" x="330" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Wifi Client" vertex="1">
+          <mxGeometry height="60" width="120" x="330" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="TCP Server" vertex="1">
+          <mxGeometry height="60" width="120" x="520" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="TCP Client" vertex="1">
+          <mxGeometry height="60" width="120" x="520" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-14" edge="1" parent="1" source="uKq7RJYFD289k6fAkM2I-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="uKq7RJYFD289k6fAkM2I-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-15" connectable="0" parent="uKq7RJYFD289k6fAkM2I-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Read Data" vertex="1">
+          <mxGeometry relative="1" x="-0.2057" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="TCP Server" vertex="1">
+          <mxGeometry height="60" width="120" x="520" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-7" edge="1" parent="1" source="uKq7RJYFD289k6fAkM2I-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" target="uKq7RJYFD289k6fAkM2I-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-9" connectable="0" parent="uKq7RJYFD289k6fAkM2I-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Write Data" vertex="1">
+          <mxGeometry relative="1" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Comms" vertex="1">
+          <mxGeometry height="60" width="120" x="150" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-11" edge="1" parent="1" source="uKq7RJYFD289k6fAkM2I-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uKq7RJYFD289k6fAkM2I-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="User Input" vertex="1">
+          <mxGeometry height="60" width="120" x="-70" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-12" edge="1" parent="1" source="uKq7RJYFD289k6fAkM2I-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="uKq7RJYFD289k6fAkM2I-6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uKq7RJYFD289k6fAkM2I-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Comms Input&lt;br&gt;(Relayed)" vertex="1">
+          <mxGeometry height="60" width="120" x="-70" y="560" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
