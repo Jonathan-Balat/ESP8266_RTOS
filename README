@@ -30,5 +30,5 @@ CMD_ID  - 0 (Sum)
 Format: [StartByte, 0x0, PayloadLength (0 to N), N, N-1, ..., 0] computes for the total sum of the provided N-Bytes received.
 
 CMD_ID  - 1 (Blink)
-Format: [StartByte, 0x0, 0x3 (Constant), OnTime (ms), OffTime (ms), NumOfRepeats]
+Format: [StartByte, 0x1, 0x3 (Constant), OnTime (ms), OffTime (ms), NumOfRepeats]
 Triggers the LED to blink NumOfRepeats-times with provided OnTime and OffTime.
