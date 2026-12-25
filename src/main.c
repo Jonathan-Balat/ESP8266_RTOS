@@ -153,10 +153,9 @@ void user_init(void)
     /* Initialize Modules */
     gpio_init();
     init_led();
-    init_uart();
+    init_buffer();
 
-    /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
-        from any previously stored station configuration. */
+    init_uart();
     init_wifi();
 
     /* Start tasks */

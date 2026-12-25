@@ -103,7 +103,8 @@ void init_wifi_host(void)
 
 bool init_wifi(void)
 {
-    /* Force disconnect and disable autoconnect.*/
+    /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
+        from any previously stored station configuration. */
     wifi_station_set_auto_connect(0);
     wifi_station_disconnect();
     wifi_set_opmode(NULL_MODE);
@@ -155,7 +156,7 @@ bool wifi_set_pass(const char* pass)
 
     strncpy((char*)stationConf.password, pass, pass_len);
     stationConf.password[pass_len-1] = '\0';
-    
+
     return true;
 }
 
@@ -167,7 +168,6 @@ bool _wifi_execute_task(void)
     {
         case WIFI_TASK_TCP_SERVER:   
             tcp_server_execute_task();
-
             break;
 
         case WIFI_TASK_TCP_CLIENT:
