@@ -3,6 +3,14 @@
 #include "application/device_status.h"
 
 
+/********** ENUMS **********/
+typedef enum
+{
+    WIFI_TASK_TCP_SERVER = 0,
+    WIFI_TASK_TCP_CLIENT,
+    WIFI_TASK_TYPE_MAX
+} eWifiTask;
+
 /********** STATIC VARS **********/
 static struct station_config stationConf;
 
@@ -95,7 +103,8 @@ void init_wifi_host(void)
 
 bool init_wifi(void)
 {
-    /* Force disconnect and disable autoconnect.*/
+    /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
+        from any previously stored station configuration. */
     wifi_station_set_auto_connect(0);
     wifi_station_disconnect();
     wifi_set_opmode(NULL_MODE);
@@ -106,22 +115,8 @@ bool init_wifi(void)
     /* Configure Wi-Fi connection */
     memset(&stationConf, 0, sizeof(stationConf));
 
-    if (strlen(WIFI_SSID) > sizeof(stationConf.ssid)-1)
-    {
-        printf("Error: WIFI_SSID is too long. Max length is %d characters.\n", sizeof(stationConf.ssid)-1);
-        return false;
-    }
-
-    if (strlen(WIFI_PASS) > sizeof(stationConf.password)-1)
-    {
-        printf("Error: WIFI_PASS is too long. Max length is %d characters.\n", sizeof(stationConf.password)-1);
-        return false;
-    }
-
-    strncpy((char*)stationConf.ssid, WIFI_SSID, sizeof(stationConf.ssid)-1);
-    stationConf.ssid[sizeof(stationConf.ssid)-1] = '\0';
-    strncpy((char*)stationConf.password, WIFI_PASS, sizeof(stationConf.password)-1);
-    stationConf.password[sizeof(stationConf.password)-1] = '\0';
+    wifi_set_ssid(WIFI_SSID);
+    wifi_set_pass(WIFI_PASS);
 
     /* Set the station configuration */
     wifi_station_set_config(&stationConf);
@@ -131,7 +126,57 @@ bool init_wifi(void)
     return true;
 }
 
-bool init_wifi_tcp_server(void)
+bool wifi_set_ssid(const char* ssid)
 {
-    return init_tcp_server();
+    uint8 ssid_len = strlen(ssid);
+    uint8 ssid_max_len = sizeof(stationConf.ssid)-1;
+    
+    if (ssid_len > ssid_max_len)
+    {
+        printf("Error: ssid is too long. Max length is %d characters.\n", ssid_max_len);
+        return false;
+    }
+
+    strncpy((char*)stationConf.ssid, ssid, ssid_len);
+    stationConf.ssid[ssid_len-1] = '\0';
+
+    return true;
+}
+
+bool wifi_set_pass(const char* pass)
+{
+    uint8 pass_len = strlen(pass);
+    uint8 pass_max_len = sizeof(stationConf.password)-1;
+
+    if (pass_len > pass_max_len)
+    {
+        printf("Error: pass is too long. Max length is %d characters.\n", pass_max_len);
+        return false;
+    }
+
+    strncpy((char*)stationConf.password, pass, pass_len);
+    stationConf.password[pass_len-1] = '\0';
+
+    return true;
+}
+
+/* Wifi Task Loop */
+bool _wifi_execute_task(void)
+{
+    eWifiTask wifi_task = WIFI_TASK_TCP_SERVER; // TODO: Add a selector.
+    switch(wifi_task)
+    {
+        case WIFI_TASK_TCP_SERVER:   
+            tcp_server_execute_task();
+            break;
+
+        case WIFI_TASK_TCP_CLIENT:
+            tcp_client_execute_task();
+            break;
+        
+        default:
+            return false;
+            break;
+    }
+    return true;
 }

@@ -24,12 +24,13 @@
 
 /********** PROTOTYPES **********/
 
-void wifi_event_handler(System_Event_t* event);
-bool init_wifi(void);
-void init_wifi_host(void);
+extern void wifi_event_handler(System_Event_t* event);
+extern bool init_wifi(void);
+extern void init_wifi_host(void);
+extern bool wifi_set_ssid(const char* ssid);
+extern bool wifi_set_pass(const char* pass);
 
 /* TCP PROTOCOL */
-bool init_wifi_tcp_server(void);
-
+extern bool init_wifi_tcp_server(void);
 
 #endif /* __USER_WIFI_H__ */

@@ -1,5 +1,5 @@
-#ifndef __USER_TCP_H__
-#define __USER_TCP_H__
+#ifndef __USER_TCP_SERVER_H__
+#define __USER_TCP_SERVER_H__
 
 #include "esp_common.h"
 #include "espconn.h"
@@ -15,4 +15,4 @@ void tcp_recv_cb(void *arg, char *pdata, unsigned short len);
 void tcp_sent_cb(void *arg);
 
 
-#endif /* __USER_TCP_H__ */
+#endif /* __USER_TCP_SERVER_H__ */

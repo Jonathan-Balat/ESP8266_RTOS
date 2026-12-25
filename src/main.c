@@ -13,6 +13,9 @@
 #include "gpio.h"
 #include "spi_interface.h"
 
+/********** STATIC VARIABLES **********/
+static bool isCommsInit = false;
+
 /******************************************************************************
  * FunctionName : user_rf_cal_sector_set
  * Description  : SDK just reversed 4 sectors, used for rf init data and paramters.
@@ -72,6 +75,11 @@ void task_blink(void* ignore)
 
 void task_wifi_application(void* ignore)
 {
+    while (!isCommsInit)
+    {
+        vTaskDelay(DELAY_MS(100));
+    }
+
     printf("Running Wifi Connect Task...\n");
 
     /* Connect to the Wi-Fi network */
@@ -85,15 +93,8 @@ void task_wifi_application(void* ignore)
     } while (wifi_station_get_connect_status() != STATION_GOT_IP);
     printf("Connected to Wi-Fi.\n");
     
-    printf("Running Wifi TCP Server...\n");
-    if (init_wifi_tcp_server())
-    {
-        printf("TCP Server Running.\n");
-    }
-    else
-    {
-        printf("TCP Server Failed to Start.\n");
-    }
+    printf("Running Wifi Tasks...\n");
+    _wifi_execute_task();
 
     /* Keep the task alive while server runs; delete when Wi-Fi goes down */
     while (true)
@@ -107,6 +108,8 @@ void task_wifi_application(void* ignore)
 void task_com_handler(void* ignore)
 {
     printf("Running UART Comms Task...\n");   
+
+    isCommsInit = true;
 
     while (true)
     {
@@ -149,18 +152,17 @@ void user_init(void)
 {
     /* Initialize Modules */
     gpio_init();
-    init_uart();
     init_led();
+    init_buffer();
 
-    /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
-        from any previously stored station configuration. */
+    init_uart();
     init_wifi();
 
     /* Start tasks */
     xTaskCreate(&task_blink, "task_led_blink", 2048, NULL, 1, NULL);
+    xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
     xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
+    
     // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
-    // xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
     // xTaskCreate(&task_lcd_update, "task_lcd_update", 2048, NULL, 2, NULL);
 }
-
