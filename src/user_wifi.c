@@ -127,27 +127,35 @@ bool init_wifi(void)
 
 bool wifi_set_ssid(const char* ssid)
 {
-    if (strlen(ssid) > sizeof(stationConf.ssid)-1)
+    uint8 ssid_len = strlen(ssid);
+    uint8 ssid_max_len = sizeof(stationConf.ssid)-1;
+    
+    if (ssid_len > ssid_max_len)
     {
-        printf("Error: ssid is too long. Max length is %d characters.\n", sizeof(stationConf.ssid)-1);
+        printf("Error: ssid is too long. Max length is %d characters.\n", ssid_max_len);
         return false;
     }
 
-    strncpy((char*)stationConf.ssid, ssid, sizeof(stationConf.ssid)-1);
-    stationConf.ssid[sizeof(stationConf.ssid)-1] = '\0';
+    strncpy((char*)stationConf.ssid, ssid, ssid_len);
+    stationConf.ssid[ssid_len-1] = '\0';
 
     return true;
 }
 
 bool wifi_set_pass(const char* pass)
 {
-    if (strlen(pass) > sizeof(stationConf.password)-1)
+    uint8 pass_len = strlen(pass);
+    uint8 pass_max_len = sizeof(stationConf.password)-1;
+
+    if (pass_len > pass_max_len)
     {
-        printf("Error: pass is too long. Max length is %d characters.\n", sizeof(stationConf.password)-1);
+        printf("Error: pass is too long. Max length is %d characters.\n", pass_max_len);
         return false;
     }
-    strncpy((char*)stationConf.password, pass, sizeof(stationConf.password)-1);
-    stationConf.password[sizeof(stationConf.password)-1] = '\0';
+
+    strncpy((char*)stationConf.password, pass, pass_len);
+    stationConf.password[pass_len-1] = '\0';
+    
     return true;
 }
 
