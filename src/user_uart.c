@@ -6,6 +6,17 @@ static volatile uint8_t uart_rx_buf[128];
 static volatile uint16_t uart_rx_head = 0;
 static volatile uint16_t uart_rx_tail = 0;
 
+static UART_ConfigTypeDef uart_config =
+    {
+        .baud_rate = USER_BAUD_RATE,
+        .data_bits = USER_DATA_BITS,
+        .parity = USER_PARITY,
+        .stop_bits = USER_STOP_BITS,
+        .flow_ctrl = USER_FLOW_CTRL,
+        .UART_RxFlowThresh = USER_RX_FLOW_THRESH,
+        .UART_InverseMask = USER_LINE_INVERSION
+    };
+
 /**
  * @brief Initializes the UART communication interface.
  * @details This function configures UART0 with the specified parameters, sets it as the 
@@ -27,19 +38,8 @@ static volatile uint16_t uart_rx_tail = 0;
  */
 void init_uart(void)
 {
-    UART_ConfigTypeDef config =
-    {
-        .baud_rate = USER_BAUD_RATE,
-        .data_bits = USER_DATA_BITS,
-        .parity = USER_PARITY,
-        .stop_bits = USER_STOP_BITS,
-        .flow_ctrl = USER_FLOW_CTRL,
-        .UART_RxFlowThresh = USER_RX_FLOW_THRESH,
-        .UART_InverseMask = USER_LINE_INVERSION
-    };
-
     // Apply UART configuration to UART0
-    UART_ParamConfig(USER_UART_NUM, &config);
+    UART_ParamConfig(USER_UART_NUM, &uart_config);
 
     // Set UART0 as the print port
     UART_SetPrintPort(USER_UART_NUM);
@@ -67,7 +67,7 @@ void uart_rx_handler(void* arg)
     uint16_t next = 0;
 
     // Read all available data from the RX FIFO and push into ring buffer (ISR-safe)
-    while (READ_PERI_REG(UART_STATUS(USER_UART_NUM)) & (UART_RXFIFO_CNT << UART_RXFIFO_CNT_S))
+    while ((READ_PERI_REG(UART_STATUS(USER_UART_NUM))>>UART_RXFIFO_CNT_S) & UART_RXFIFO_CNT)
     {
         received_char = READ_PERI_REG(UART_FIFO(USER_UART_NUM)) & 0xFF;
 
@@ -78,6 +78,9 @@ void uart_rx_handler(void* arg)
             continue;
         }
 
+        // printf("RECEIVED = %c (%X)\n", received_char, received_char);
+
+        // TODO: Factor out this generic reading approach.
         // Checks if index is reaching the last index, wraps around if so.
         next = (uart_rx_head + 1) % sizeof(uart_rx_buf);
 

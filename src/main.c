@@ -13,6 +13,9 @@
 #include "gpio.h"
 #include "spi_interface.h"
 
+/********** STATIC VARIABLES **********/
+static bool isCommsInit = false;
+
 /******************************************************************************
  * FunctionName : user_rf_cal_sector_set
  * Description  : SDK just reversed 4 sectors, used for rf init data and paramters.
@@ -72,6 +75,11 @@ void task_blink(void* ignore)
 
 void task_wifi_application(void* ignore)
 {
+    while (!isCommsInit)
+    {
+        vTaskDelay(DELAY_MS(100));
+    }
+
     printf("Running Wifi Connect Task...\n");
 
     /* Connect to the Wi-Fi network */
@@ -100,6 +108,8 @@ void task_wifi_application(void* ignore)
 void task_com_handler(void* ignore)
 {
     printf("Running UART Comms Task...\n");   
+
+    isCommsInit = true;
 
     while (true)
     {
@@ -142,8 +152,8 @@ void user_init(void)
 {
     /* Initialize Modules */
     gpio_init();
-    init_uart();
     init_led();
+    init_uart();
 
     /* Ensure Wi-Fi is disabled at startup to prevent auto-connect
         from any previously stored station configuration. */
@@ -151,9 +161,9 @@ void user_init(void)
 
     /* Start tasks */
     xTaskCreate(&task_blink, "task_led_blink", 2048, NULL, 1, NULL);
+    xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
     xTaskCreate(&task_wifi_application, "task_wifi", 2048, NULL, 2, NULL); // When ESP8266 will join a WLAN network
+    
     // xTaskCreate(&task_wifi_host_server, "task_host_wifi", 2048, NULL, 1, NULL); // When ESP8266 will host a WLAN network
-    // xTaskCreate(&task_com_handler, "task_uart_comms", 2048, NULL, 2, NULL);
     // xTaskCreate(&task_lcd_update, "task_lcd_update", 2048, NULL, 2, NULL);
 }
-
